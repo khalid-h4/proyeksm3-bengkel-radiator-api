@@ -1,0 +1,552 @@
+{
+  "info": {
+    "name": "Bengkel Radiator Sony Jaya API",
+    "description": "Postman collection untuk API Bengkel Radiator Sony Jaya berdasarkan API_SPECH.md dan endpoint backend terimplementasi. Jalankan Login terlebih dahulu untuk mengisi {{token}}. Data dan ID contoh mengacu pada demoData.sql.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "user_id",
+      "value": "2",
+      "type": "string"
+    },
+    {
+      "key": "customer_id",
+      "value": "261",
+      "type": "string"
+    },
+    {
+      "key": "sparepart_id",
+      "value": "SP-002",
+      "type": "string"
+    },
+    {
+      "key": "service_id",
+      "value": "JS-001",
+      "type": "string"
+    },
+    {
+      "key": "service_order_id",
+      "value": "SRV-0261",
+      "type": "string"
+    },
+    {
+      "key": "transaction_id",
+      "value": "TRX-1201",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/health"
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login berhasil', function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json();",
+                  "if (body && body.success && body.data && body.data.access_token) {",
+                  "  pm.collectionVariables.set('token', body.data.access_token);",
+                  "  pm.test('JWT tersimpan ke collection variable token', function () { pm.expect(pm.collectionVariables.get('token')).to.be.a('string').and.not.empty; });",
+                  "} else {",
+                  "  pm.test('Response memuat access_token', function () { pm.expect(body && body.data && body.data.access_token, 'access_token').to.exist; });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"kasir01\",\n  \"password\": \"<password-akun-yang-dibuat>\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/auth/login"
+          }
+        },
+        {
+          "name": "Get Current User",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/auth/me"
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/auth/logout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "item": [
+        {
+          "name": "Get Summary",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/dashboard/summary"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Master Data",
+      "item": [
+        {
+          "name": "Users",
+          "item": [
+            {
+              "name": "List Users",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/users?page=1&page_size=20&q="
+              }
+            },
+            {
+              "name": "Create User",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"username\": \"kasir02\",\n  \"password\": \"GantiPassword123!\",\n  \"full_name\": \"Kasir Sore\",\n  \"role\": \"Kasir\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{base_url}}/users"
+              }
+            },
+            {
+              "name": "Get User",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/users/{{user_id}}"
+              }
+            },
+            {
+              "name": "Update User",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"full_name\": \"Kasir Sore\",\n  \"role\": \"Kasir\",\n  \"is_active\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{base_url}}/users/{{user_id}}"
+              }
+            },
+            {
+              "name": "Set User Password",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"password\": \"PasswordBaru123!\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{base_url}}/users/{{user_id}}/password"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Spareparts",
+          "item": [
+            {
+              "name": "List Spareparts (Menipis)",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/spareparts?stock_status=Menipis&page=1&page_size=20"
+              }
+            },
+            {
+              "name": "Create Sparepart",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"sparepart_id\": \"SP-006\",\n  \"name\": \"Tutup Radiator 1.1\",\n  \"category\": \"Sparepart\",\n  \"purchase_price\": 35000,\n  \"selling_price\": 50000,\n  \"stock_quantity\": 10,\n  \"minimum_stock\": 3\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{base_url}}/spareparts"
+              }
+            },
+            {
+              "name": "Get Sparepart",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/spareparts/{{sparepart_id}}"
+              }
+            },
+            {
+              "name": "Update Sparepart",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"selling_price\": 88000,\n  \"minimum_stock\": 5\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{base_url}}/spareparts/{{sparepart_id}}"
+              }
+            },
+            {
+              "name": "Deactivate Sparepart",
+              "request": {
+                "method": "DELETE",
+                "url": "{{base_url}}/spareparts/{{sparepart_id}}"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Services",
+          "item": [
+            {
+              "name": "List Services",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/services?page=1&page_size=20"
+              }
+            },
+            {
+              "name": "Create Service",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"service_id\": \"JS-005\",\n  \"name\": \"Pemeriksaan Kebocoran\",\n  \"description\": \"Pemeriksaan sambungan radiator.\",\n  \"price\": 65000,\n  \"estimated_duration\": \"30-45 menit\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{base_url}}/services"
+              }
+            },
+            {
+              "name": "Get Service",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/services/{{service_id}}"
+              }
+            },
+            {
+              "name": "Update Service",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"price\": 155000,\n  \"estimated_duration\": \"60-90 menit\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{base_url}}/services/{{service_id}}"
+              }
+            },
+            {
+              "name": "Deactivate Service",
+              "request": {
+                "method": "DELETE",
+                "url": "{{base_url}}/services/{{service_id}}"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Customers",
+      "item": [
+        {
+          "name": "Search Customers",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/customers?page=1&page_size=20&q=Budi"
+          }
+        },
+        {
+          "name": "Get Customer with Vehicles",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/customers/{{customer_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Service Orders",
+      "item": [
+        {
+          "name": "Create Service Order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer\": { \"name\": \"Budi Santoso\", \"phone\": null },\n  \"vehicle\": { \"plate_number\": \"AG 4567 CD\", \"brand\": \"Honda\", \"model\": \"Brio\" },\n  \"service_id\": \"JS-001\",\n  \"complaint\": \"Radiator cepat panas\",\n  \"service_date\": \"2026-12-11\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/service-orders"
+          }
+        },
+        {
+          "name": "List Service Orders",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/service-orders?status=Menunggu&from=2026-12-10&to=2026-12-31&q="
+          }
+        },
+        {
+          "name": "Get Service Order",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/service-orders/{{service_order_id}}"
+          }
+        },
+        {
+          "name": "Update Service Order Status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Selesai\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/service-orders/{{service_order_id}}/status"
+          }
+        },
+        {
+          "name": "Replace Service Order Parts",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    { \"sparepart_id\": \"SP-001\", \"quantity\": 1 },\n    { \"sparepart_id\": \"SP-003\", \"quantity\": 2 }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/service-orders/{{service_order_id}}/parts"
+          }
+        },
+        {
+          "name": "Finalize Service Order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"paid_amount\": 200000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/service-orders/{{service_order_id}}/finalize"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Transactions",
+      "item": [
+        {
+          "name": "Create Sale",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer\": { \"name\": \"Andi Saputra\", \"phone\": null },\n  \"items\": [\n    { \"item_type\": \"Sparepart\", \"reference_id\": \"SP-001\", \"quantity\": 2 },\n    { \"item_type\": \"Jasa Servis\", \"reference_id\": \"JS-004\", \"quantity\": 1 }\n  ],\n  \"paid_amount\": 150000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/transactions/sales"
+          }
+        },
+        {
+          "name": "List Transactions",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/transactions?type=Penjualan&status=Lunas&from=2026-12-10&to=2026-12-11&q=&page=1&page_size=20"
+          }
+        },
+        {
+          "name": "Get Transaction",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/transactions/{{transaction_id}}"
+          }
+        },
+        {
+          "name": "Get Transaction Receipt",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/transactions/{{transaction_id}}/receipt"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reports",
+      "item": [
+        {
+          "name": "Revenue Report (Custom Range)",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/reports/revenue?period=custom&from=2026-12-10&to=2026-12-11"
+          }
+        },
+        {
+          "name": "Stock Alerts",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/reports/stock-alerts"
+          }
+        }
+      ]
+    }
+  ]
+}
